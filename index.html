@@ -76,7 +76,7 @@ footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
       <dt>Hết ngày sau</dt><dd id="l1">…</dd>
       <dt>Hết tháng sau</dt><dd id="l2">…</dd>
       <dt>Hết năm sau</dt><dd id="l3">…</dd>
-      <dt>Giờ máy bạn</dt><dd id="now">…</dd>
+      <dt>Giờ hiện tại</dt><dd id="now">…</dd>
     </dl>
   </header>
   <section>
@@ -106,7 +106,7 @@ footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
 <footer>
   Một ngày Skyblock dài 20 phút, một tháng có 31 ngày và một năm kéo dài 124 giờ thật (5 ngày 4 giờ).
   Giờ hiển thị theo múi giờ của trình duyệt. Trang chỉ có sự kiện lặp lại theo lịch cố định;
-  sự kiện do Mayor kích hoạt chỉ hiện khi perk đang có hiệu lực và chỉ tính đến hết nhiệm kỳ hiện tại (Late Spring 27).
+  sự kiện do thị trưởng năm đó kích hoạt chỉ hiện khi perk đang có hiệu lực và chỉ tính đến hết nhiệm kỳ hiện tại (Late Spring 27).
 </footer>
 
 <script>
@@ -116,22 +116,22 @@ const MV=["Đầu xuân","Xuân","Cuối xuân","Đầu hè","Hè","Cuối hè",
 const SS=["Mùa xuân","Mùa hè","Mùa thu","Mùa đông"];
 // r:[ngày lệch trong chu kỳ 3 ngày, thời lượng giây]; m:tháng, a-b:ngày, p:sự kiện tức thời
 const E=[
- {n:"Dark Auction",v:"Đấu giá bóng tối",c:"#b58cff",r:[0,0]},
+ {n:"Dark Auction",v:"Chợ đen",c:"#b58cff",r:[0,0]},
  {n:"Jacob’s Farming Contest",v:"Cuộc thi nông nghiệp của Jacob",c:"#f0c24b",r:[1,D]},
  {n:"Fishing Festival",v:"Lễ hội câu cá",c:"#4d9cff",m:[0,1,2,3,4,5,6,7,8,9,10,11],a:1,b:3,mayor:1,k:"Fishing Festival",w:"Marina"},
- {n:"Mining Fiesta",v:"Lễ hội khai thác mỏ",c:"#b0bec5",m:[1,3,5,7,9],a:1,b:7,mayor:1,k:"Mining Fiesta",w:"Cole"},
+ {n:"Mining Fiesta",v:"Ngày hội khai thác",c:"#b0bec5",m:[1,3,5,7,9],a:1,b:7,mayor:1,k:"Mining Fiesta",w:"Cole"},
  {n:"Mythological Ritual",v:"Nghi lễ thần thoại",c:"#d7a86e",term:1,mayor:1,k:"Mythological Ritual",w:"Diana"},
  {n:"Stock Exchange",v:"Sàn chứng khoán",c:"#26a69a",m:[0,1,2,3,4,5,6,7,8,9,10,11],a:27,b:31,mayor:1,k:"Stock Exchange",w:"Diaz"},
  {n:"Carnival",v:"Lễ hội Carnival",c:"#ec407a",term:1,mayor:1,k:"Chivalrous Carnival",w:"Foxy"},
  {n:"Grand Feast",v:"Đại tiệc Grand Feast",c:"#ffa726",term:1,mayor:1,k:"Grand Feast",w:"Finnegan"},
  {n:"Jerrypocalypse",v:"Jerrypocalypse",c:"#ef5350",term:1,mayor:1,k:"Jerrypocalypse",w:"Jerry"},
- {n:"Darker Auctions",v:"Đấu giá tối hơn",c:"#7e57c2",r:[0,0],mayor:1,k:"Darker Auctions",w:"Scorpius"},
- {n:"Election Booth",v:"Mở phòng bầu cử Mayor",c:"#fdd835",m:[5],a:27,b:27,p:1},
- {n:"New Mayor",v:"Mayor mới nhậm chức",c:"#fdd835",m:[2],a:27,b:27,p:1},
- {n:"Bank Interest",v:"Lãi ngân hàng",c:"#5fd0b0",m:[0,3,6,9],a:1,b:1,p:1},
+ {n:"Darker Auctions",v:"Siêu chợ đen",c:"#7e57c2",r:[0,0],mayor:1,k:"Darker Auctions",w:"Scorpius"},
+ {n:"Election Booth",v:"Mở phòng bầu cử thị trưởng",c:"#fdd835",m:[5],a:27,b:27,p:1},
+ {n:"New Mayor",v:"Tân thị trưởng",c:"#fdd835",m:[2],a:27,b:27,p:1},
+ {n:"Bank Interest",v:"Nhận lãi ngân hàng",c:"#5fd0b0",m:[0,3,6,9],a:1,b:1,p:1},
  {n:"Traveling Zoo",v:"Sở thú lưu động",c:"#ff8fb1",m:[3,9],a:1,b:3},
  {n:"Spooky Festival",v:"Lễ hội ma quái",c:"#ff8a3d",m:[8],a:29,b:31},
- {n:"Season of Jerry",v:"Mùa của Jerry",c:"#ff6b6b",m:[11],a:24,b:26},
+ {n:"Season of Jerry",v:"Giáng sinh",c:"#ff6b6b",m:[11],a:24,b:26},
  {n:"New Year Celebration",v:"Lễ mừng năm mới",c:"#8fd3ff",m:[11],a:29,b:31}
 ];
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,"0");
@@ -215,24 +215,24 @@ const VI={
 "Mining Fiesta":["mining wisdom","Tặng +{1} Mining Wisdom, +{2}% Mining Fortune và có thể rơi Refined Mineral, Glossy Gemstone khi đào. Mua được Fiesta Flask và Packrat Shard từ Brynmor khi perk đang hoạt động.",2],
 "Molten Forge":["forge","Giảm {1}% thời gian rèn đồ ở Forge.",1],
 "Huntress' Intuition":["tracking","Nhận +{1} Tracking.",1],
-"Mythological Ritual":["griffin pet","Diana bán Griffin Pet, giúp bạn tìm Mythological Creature và nhiều vật phẩm độc đáo.",0],
+"Mythological Ritual":["griffin pet","Diana bán Griffin Pet, giúp bạn tìm Sinh vật thần thoại và nhiều vật phẩm độc đáo.",0],
 "Pet XP Buff":["pet xp","Nhận thêm +{1}% XP thú cưng.",1],
 "Sharing is Caring":["exp share","Bật tối đa {1} thú cưng chia sẻ EXP cùng lúc, tỷ lệ chia sẻ EXP tăng {2}%.",2],
 "Long Term Investment":["minister","Minister được bầu sẽ xuất hiện ở kỳ bầu cử sau với toàn bộ perk của họ.",0],
 "Volume Trading":["shen","Nhân đôi số vật phẩm từ Shen's Auction, Shen's Special và Rift Shen's trong năm Diaz được bầu, kèm hai phiên Shen's Special thêm suốt nhiệm kỳ.",0],
 "Stock Exchange":["stonks","Tham gia Stonks Auction để có cơ hội thắng Stock of Stonks! Đổi chúng lấy vật phẩm xa xỉ ở Trade Center.",0],
 "Shopping Spree":["buy limits","Tăng giới hạn mua hằng ngày từ NPC lên {1} lần.",1],
-"Pest Eradicator":["pesthunter","Buff Farming Fortune của Pesthunter Phillip kéo dài {1} phút. Giảm {2}% thời gian chờ Pest xuất hiện.",2],
-"GOATed":["brackets","Mỗi bảng xếp hạng Jacob's Farming Contest chứa nhiều hơn tối đa {1}% người chơi.",1],
-"Blooming Business":["fine flour","Khách ở Garden tặng Fine Flour, có thêm khách ghé thăm, khách hiếm dễ xuất hiện hơn và cho thêm {1}% Brass.",1],
+"Pest Eradicator":["pesthunter","Buff gia tài nông sản của Pesthunter Phillip kéo dài {1} phút. Giảm {2}% thời gian chờ côn trùng xuất hiện.",2],
+"GOATed":["brackets","Mỗi bảng xếp hạng của Jacob chứa nhiều hơn tối đa {1}% người chơi.",1],
+"Blooming Business":["fine flour","Khách ở vườn tặng Fine Flour, có thêm khách ghé thăm, khách hiếm dễ xuất hiện hơn và cho thêm {1}% Brass.",1],
 "Grand Feast":["grand bakery","Finnegan nâng Harvest Feast thành Grand Feast kéo dài trọn năm Skyblock, đồng thời mở Grand Bakery để dùng Kernel đổi vật phẩm độc quyền.",0],
 "Sweet Benevolence":["duplicate rabbits","Nhận thêm +{1}% Candy, Gift và Chocolate từ Rabbit trùng trong các sự kiện tương ứng.",1],
-"Extra Event":["extra event","Thêm một sự kiện (Spooky Festival hoặc Fishing Festival) trong năm.",0],
+"Extra Event":["extra event","Thêm một sự kiện (Lễ hội ma quái hoặc Lễ hội câu cá) trong năm.",0],
 "A Time for Giving":["party chests","Nhận được Party Chest và Party Gift khi sự kiện này đang diễn ra.",0],
 "Chivalrous Carnival":["carnival","Lên lịch một Carnival ở Hub, hoạt động suốt cả năm.",0],
 "Fishing XP Buff":["fishing wisdom","Nhận {1} Fishing Wisdom trên đảo công cộng.",1],
 "Luck of the Sea 2.0":["sea creature chance","Nhận {1} Sea Creature Chance.",1],
-"Fishing Festival":["fishing event","Mở sự kiện câu cá đặc biệt trong {1} ngày đầu mỗi tháng! Câu và chiến đấu với Shark nguy hiểm để nhận chiến lợi phẩm Shark độc đáo.",1],
+"Fishing Festival":["fishing event","Mở sự kiện câu cá đặc biệt trong {1} ngày đầu mỗi tháng! Câu và chiến đấu với cá mập nguy hiểm để nhận chiến lợi phẩm cá mập độc đáo.",1],
 "Double Trouble":["double hook","Cứ mỗi {1} Sea Creature Chance, nhận +{2} Double Hook Chance.",2],
 "Marauder":["reward chests","Rương thưởng Dungeon rẻ hơn {1}%.",1],
 "EZPZ":["bonus score","Nhận thêm {1} điểm thưởng trong Dungeons.",1],
@@ -241,7 +241,7 @@ const VI={
 "TURBO MINIONS!!!":["minions","Minion cho sản lượng gấp đôi!",0],
 "DOUBLE MOBS HP!!!":["monsters","TẤT CẢ quái vật có máu gấp đôi!",0],
 "MOAR SKILLZ!!!":["skill experience","Nhận thêm +{1}% kinh nghiệm kỹ năng!",1],
-"Perkpocalypse":["another mayor","Kích hoạt toàn bộ perk của một Mayor khác mỗi {1} ngày Skyblock ({2} giờ).",2],
+"Perkpocalypse":["another mayor","Kích hoạt toàn bộ perk của một thị trưởng khác mỗi {1} ngày Skyblock ({2} giờ).",2],
 "Statspocalypse":["miscellaneous","Tăng {1}% mọi chỉ số Combat và Miscellaneous.",1],
 "Jerrypocalypse":["hidden jerries","Lộ ra các Jerry ẩn khi chặt gỗ, làm nông, đào mỏ và giết quái.",0]};
 function vi(p){
@@ -259,12 +259,12 @@ function elst(c,t,te){
 }
 function renderEl(j){
   const m=j.mayor, mi=m.minister, live=j.current&&j.current.candidates;
-  $("el-cur").innerHTML=`<b>Mayor hiện tại: ${esc(m.name)}</b>`+(mi?` · Minister: ${esc(mi.name)}${mi.perk?" ("+esc(mi.perk.name)+")":""}`:"")+`<ul>${pl(m.perks)}</ul>`;
+  $("el-cur").innerHTML=`<b>Thị trưởng hiện tại: ${esc(m.name)}</b>`+(mi?` · Bộ trưởng: ${esc(mi.name)}${mi.perk?" ("+esc(mi.perk.name)+")":""}`:"")+`<ul>${pl(m.perks)}</ul>`;
   let list=live||(m.election&&m.election.candidates)||[];
   if(!live) list=[...list].sort((a,b)=>(b.votes||b.pct||0)-(a.votes||a.pct||0));
   const tot=list.reduce((a,c)=>a+(c.votes||0),0);
   const r=[...list].sort((a,b)=>(b.votes||0)-(a.votes||0)), nf=v=>v.toLocaleString("vi-VN");
-  $("el-lead").textContent=live&&tot&&r.length>1?`Nếu đóng bầu cử ngay bây giờ: ${r[0].name} làm Mayor, ${r[1].name} làm Minister. Chênh lệch Mayor–Minister: ${nf((r[0].votes||0)-(r[1].votes||0))} phiếu`+(r[2]?`, Minister–hạng 3: ${nf((r[1].votes||0)-(r[2].votes||0))} phiếu.`:"."):"";
+  $("el-lead").textContent=live&&tot&&r.length>1?`Nếu đóng bầu cử ngay bây giờ: ${r[0].name} làm thị trưởng, ${r[1].name} làm bộ trưởng. Chênh lệch thị trưởng và bộ trưởng: ${nf((r[0].votes||0)-(r[1].votes||0))} phiếu`+(r[2]?`, Minister–hạng 3: ${nf((r[1].votes||0)-(r[2].votes||0))} phiếu.`:"."):"";
   $("el-title").textContent=!list.length?"":live?"Ứng viên kỳ bầu cử năm "+j.current.year:"Kết quả kỳ bầu cử năm "+(m.election&&m.election.year);
   $("el-cand").innerHTML=list.map(c=>{
     const tag=live?"":(c.name===m.name?"Mayor":(mi&&c.name===mi.name?"Minister":"")), v=c.votes||0, pc=c.pct!=null?c.pct:(v&&tot?v/tot*100:null);
