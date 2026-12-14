@@ -47,6 +47,21 @@ h2{font-size:1.5rem;margin-bottom:.75rem}
 .g .p{opacity:.4}
 .g .e{background:var(--s);color:var(--bg);font-weight:600}
 .g .t{background:var(--tx);color:var(--bg);font-weight:700;opacity:1}
+.elect{margin-top:clamp(2rem,6vw,4rem)}
+.elect h3{font-size:1.05rem;margin:1.1rem 0 .6rem}
+#el-st{margin-bottom:.75rem;font-variant-numeric:tabular-nums}
+#el-st b{color:var(--s1)}
+#el-cur{background:var(--panel);padding:.8rem .9rem}
+#el-cand{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.75rem}
+.cd{background:var(--panel);padding:.8rem .9rem;border-top:4px solid var(--line)}
+.cd.w{border-top-color:var(--s1)}
+.cd em{font-style:normal;color:var(--s1);font-size:.75rem;margin-left:.4rem;font-weight:400}
+.elect ul{padding-left:1.1rem;margin-top:.5rem;font-size:.82rem;color:var(--mu)}
+.elect li b{color:var(--tx);font-weight:600}
+.vb{height:8px;background:var(--bg);margin:.4rem 0 .2rem}
+.vb i{display:block;height:100%;background:var(--s1)}
+#el-lead{margin-bottom:.7rem;font-size:.9rem}
+.note{margin-top:.75rem;font-size:.8rem;color:var(--mu)}
 footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
 @media(max-width:800px){.top{grid-template-columns:1fr}}
 </style>
@@ -61,7 +76,7 @@ footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
       <dt>Hết ngày sau</dt><dd id="l1">…</dd>
       <dt>Hết tháng sau</dt><dd id="l2">…</dd>
       <dt>Hết năm sau</dt><dd id="l3">…</dd>
-      <dt>Giờ hiện tại</dt><dd id="now">…</dd>
+      <dt>Giờ máy bạn</dt><dd id="now">…</dd>
     </dl>
   </header>
   <section>
@@ -70,6 +85,17 @@ footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
     <ul id="ev"></ul>
   </section>
 </div>
+
+<section class="elect">
+  <h2>Bầu cử Mayor</h2>
+  <p id="el-st">…</p>
+  <p class="note" id="el-src"></p>
+  <div id="el-cur">Đang lấy dữ liệu từ Hypixel…</div>
+  <h3 id="el-title"></h3>
+  <p id="el-lead"></p>
+  <div id="el-cand"></div>
+  <p class="note">Mô tả perk lấy trực tiếp từ Hypixel nên bằng tiếng Anh. Số phiếu chỉ hiện khi Hypixel công bố.</p>
+</section>
 
 <section class="yearbox">
   <h2>Một năm Skyblock</h2>
@@ -90,7 +116,7 @@ const MV=["Đầu xuân","Xuân","Cuối xuân","Đầu hè","Hè","Cuối hè",
 const SS=["Mùa xuân","Mùa hè","Mùa thu","Mùa đông"];
 // r:[ngày lệch trong chu kỳ 3 ngày, thời lượng giây]; m:tháng, a-b:ngày, p:sự kiện tức thời
 const E=[
- {n:"Dark Auction",v:"Chợ đen",c:"#b58cff",r:[0,0]},
+ {n:"Dark Auction",v:"Đấu giá bóng tối",c:"#b58cff",r:[0,0]},
  {n:"Jacob’s Farming Contest",v:"Cuộc thi nông nghiệp của Jacob",c:"#f0c24b",r:[1,D]},
  {n:"Fishing Festival",v:"Lễ hội câu cá",c:"#4d9cff",m:[0,1,2,3,4,5,6,7,8,9,10,11],a:1,b:3,mayor:1,k:"Fishing Festival",w:"Marina"},
  {n:"Mining Fiesta",v:"Lễ hội khai thác mỏ",c:"#b0bec5",m:[1,3,5,7,9],a:1,b:7,mayor:1,k:"Mining Fiesta",w:"Cole"},
@@ -99,13 +125,13 @@ const E=[
  {n:"Carnival",v:"Lễ hội Carnival",c:"#ec407a",term:1,mayor:1,k:"Chivalrous Carnival",w:"Foxy"},
  {n:"Grand Feast",v:"Đại tiệc Grand Feast",c:"#ffa726",term:1,mayor:1,k:"Grand Feast",w:"Finnegan"},
  {n:"Jerrypocalypse",v:"Jerrypocalypse",c:"#ef5350",term:1,mayor:1,k:"Jerrypocalypse",w:"Jerry"},
- {n:"Darker Auctions",v:"Siêu chợ đen",c:"#7e57c2",r:[0,0],mayor:1,k:"Darker Auctions",w:"Scorpius"},
+ {n:"Darker Auctions",v:"Đấu giá tối hơn",c:"#7e57c2",r:[0,0],mayor:1,k:"Darker Auctions",w:"Scorpius"},
  {n:"Election Booth",v:"Mở phòng bầu cử Mayor",c:"#fdd835",m:[5],a:27,b:27,p:1},
  {n:"New Mayor",v:"Mayor mới nhậm chức",c:"#fdd835",m:[2],a:27,b:27,p:1},
- {n:"Bank Interest",v:"Nhận lãi ngân hàng",c:"#5fd0b0",m:[0,3,6,9],a:1,b:1,p:1},
+ {n:"Bank Interest",v:"Lãi ngân hàng",c:"#5fd0b0",m:[0,3,6,9],a:1,b:1,p:1},
  {n:"Traveling Zoo",v:"Sở thú lưu động",c:"#ff8fb1",m:[3,9],a:1,b:3},
  {n:"Spooky Festival",v:"Lễ hội ma quái",c:"#ff8a3d",m:[8],a:29,b:31},
- {n:"Season of Jerry",v:"Mùa Jerry",c:"#ff6b6b",m:[11],a:24,b:26},
+ {n:"Season of Jerry",v:"Mùa của Jerry",c:"#ff6b6b",m:[11],a:24,b:26},
  {n:"New Year Celebration",v:"Lễ mừng năm mới",c:"#8fd3ff",m:[11],a:29,b:31}
 ];
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,"0");
@@ -168,6 +194,7 @@ function tick(){
     const when=new Date(s*1000).toLocaleString("vi-VN",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
     return `<li style="--c:${e.c}"><div><b>${e.v}</b><small>${e.n} · ${when} · ${MV[q.m]} ${q.d}</small></div><span class="${on?"on":""}">${on?"Đang diễn ra · còn "+(s+du-t>3600?cd(s+du-t):mm(s+du-t)):cd(s-t)}</span></li>`;
   }).join("");
+  elst(c,t,te);
   grid(c,te);
 }
 $("bx").innerHTML=E.filter(e=>e.mayor).map(e=>`<label><input type="checkbox" data-k="${e.k}"> ${e.w}: ${e.v}</label>`).join("");
@@ -176,14 +203,57 @@ boxes.forEach(b=>{
   try{b.checked=on[b.dataset.k]=localStorage.getItem("f:"+b.dataset.k)==="1"}catch(e){}
   b.onchange=()=>{on[b.dataset.k]=b.checked;try{localStorage.setItem("f:"+b.dataset.k,b.checked?"1":"0")}catch(e){}tick()};
 });
+const esc=x=>String(x==null?"":x).replace(/§./g,"").replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+const pl=a=>(a||[]).map(p=>`<li><b>${esc(p.name)}</b> ${esc(p.description)}</li>`).join("");
+// Bầu cử mở từ Late Summer 27 (ngày thứ 181 của năm) đến Late Spring 27 (ngày thứ 88)
+function elst(c,t,te){
+  const op=c.i>=181||c.i<88, at=op?te:EP+(c.y-1)*Y+181*D;
+  const lt=new Date(at*1000).toLocaleString("vi-VN",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  $("el-st").innerHTML=(op?"<b>Đang mở bầu cử</b> · đóng sau ":"Chưa mở bầu cử · mở sau ")+cd(at-t)+" ("+lt+")";
+}
+function renderEl(j){
+  const m=j.mayor, mi=m.minister, live=j.current&&j.current.candidates;
+  $("el-cur").innerHTML=`<b>Mayor hiện tại: ${esc(m.name)}</b>`+(mi?` · Minister: ${esc(mi.name)}${mi.perk?" ("+esc(mi.perk.name)+")":""}`:"")+`<ul>${pl(m.perks)}</ul>`;
+  let list=live||(m.election&&m.election.candidates)||[];
+  if(!live) list=[...list].sort((a,b)=>(b.votes||b.pct||0)-(a.votes||a.pct||0));
+  const tot=list.reduce((a,c)=>a+(c.votes||0),0);
+  const r=[...list].sort((a,b)=>(b.votes||0)-(a.votes||0)), nf=v=>v.toLocaleString("vi-VN");
+  $("el-lead").textContent=live&&tot&&r.length>1?`Nếu đóng bầu cử ngay bây giờ: ${r[0].name} làm Mayor, ${r[1].name} làm Minister. Chênh lệch Mayor–Minister: ${nf((r[0].votes||0)-(r[1].votes||0))} phiếu`+(r[2]?`, Minister–hạng 3: ${nf((r[1].votes||0)-(r[2].votes||0))} phiếu.`:"."):"";
+  $("el-title").textContent=!list.length?"":live?"Ứng viên kỳ bầu cử năm "+j.current.year:"Kết quả kỳ bầu cử năm "+(m.election&&m.election.year);
+  $("el-cand").innerHTML=list.map(c=>{
+    const tag=live?"":(c.name===m.name?"Mayor":(mi&&c.name===mi.name?"Minister":"")), v=c.votes||0, pc=c.pct!=null?c.pct:(v&&tot?v/tot*100:null);
+    return `<article class="cd${tag==="Mayor"?" w":""}"><h4>${esc(c.name)}${tag?`<em>${tag}</em>`:""}</h4>`
+      +(pc!=null?`<div class="vb"><i style="width:${pc}%"></i></div><small>${v?v.toLocaleString("vi-VN")+" phiếu · ":""}${(+pc).toFixed(1)}%</small>`:"")
+      +(c.perks?`<ul>${pl(c.perks)}</ul>`:c.pn?`<small> · ${c.pn} perk</small>`:"")+`</article>`;
+  }).join("");
+}
+// Dữ liệu dự phòng chụp ngày 14/12/2026 từ các trang theo dõi cộng đồng; chỉ đúng đến hết nhiệm kỳ này
+const SNAP={exp:EP+531*Y+88*D,note:"dữ liệu mẫu lúc 15:46 ngày 14/12/2026 (giờ Việt Nam)",j:{mayor:{name:"Marina",
+  perks:[{name:"Fishing Festival",description:"Start a special fishing event the first 3 days of each month!"},{name:"Double Trouble",description:"For every 1 Sea Creature Chance, gain +0.1 Double Hook Chance."}],
+  minister:{name:"Diana",perk:{name:"Mythological Ritual",description:"Minister Diana will sell the Griffin Pet, which lets you find Mythological Creatures and tons of unique items."}},
+  election:{year:530,candidates:[{name:"Marina",pct:42.2},{name:"Diana",pct:29.2},{name:"Aatrox",pct:16.7},{name:"Paul",pct:11},{name:"Diaz",pct:0.9}]}},
+  current:{year:531,candidates:[{name:"Cole",votes:735395,pn:3},{name:"Aatrox",votes:254058,pn:1},{name:"Paul",votes:129050,pn:2},{name:"Finnegan",votes:63960,pn:1},{name:"Diaz",votes:10226,pn:1}]}}};
+let got=false;
+function apply(j,src,stale){
+  const m=j.mayor, pk=JSON.stringify([m.perks,m.minister&&m.minister.perk]);
+  if(!stale) boxes.forEach(b=>{b.checked=on[b.dataset.k]=pk.includes(b.dataset.k)});
+  $("fs").textContent="Mayor: "+m.name+(m.minister?" · Minister: "+m.minister.name:"")+" · "+src+" (bấm để chỉnh tay)";
+  $("el-src").textContent="Nguồn: "+src+(stale?". Dữ liệu này có thể đã cũ vì Mayor đã đổi, hãy tải lại khi có mạng.":".");
+  renderEl(j); tick();
+}
+function fallback(){
+  if(got) return;
+  let c; try{c=JSON.parse(localStorage.getItem("el"))}catch(e){}
+  const t=Date.now()/1000;
+  if(c&&c.j&&c.j.mayor) apply(c.j,"dữ liệu đã lưu trên máy lúc "+new Date(c.at*1000).toLocaleString("vi-VN"),t>=c.exp);
+  else apply(SNAP.j,SNAP.note,t>=SNAP.exp);
+}
 function load(){
   fetch("https://api.hypixel.net/v2/resources/skyblock/election").then(r=>r.json()).then(j=>{
     if(!j.success) throw 0;
-    const m=j.mayor, pk=JSON.stringify([m.perks,m.minister&&m.minister.perk]);
-    boxes.forEach(b=>{b.checked=on[b.dataset.k]=pk.includes(b.dataset.k)});
-    $("fs").textContent="Tự cập nhật từ Hypixel (bấm để chỉnh tay) · Mayor: "+m.name+(m.minister?" · Minister: "+m.minister.name:"");
-    tick();
-  }).catch(()=>{$("fs").textContent="Không lấy được dữ liệu Hypixel, bấm vào đây để tự tích Mayor/Minister."});
+    apply(j,"tự cập nhật từ Hypixel",false); got=true;
+    try{localStorage.setItem("el",JSON.stringify({j,at:Date.now()/1000,exp:termEnd(Date.now()/1000)}))}catch(e){}
+  }).catch(fallback);
 }
 load(); setInterval(load,3e5);
 tick(); setInterval(tick,1000);
