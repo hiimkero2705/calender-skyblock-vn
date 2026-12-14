@@ -23,7 +23,10 @@ h1,h2,h3,h4{font-weight:600}
 .hero dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1.25rem;margin-top:1.25rem;color:var(--mu)}
 .hero dd{color:var(--tx);font-variant-numeric:tabular-nums}
 h2{font-size:1.5rem;margin-bottom:.75rem}
-.tg{display:flex;flex-wrap:wrap;gap:.2rem .5rem;align-items:center;margin-bottom:.75rem;color:var(--mu);font-size:.9rem}
+.tg{margin-bottom:.75rem;color:var(--mu);font-size:.85rem}
+.tg summary{cursor:pointer}
+#bx{display:flex;flex-wrap:wrap;gap:.3rem 1.25rem;margin-top:.5rem}
+.tg label{display:flex;gap:.4rem;align-items:center}
 .tg input{accent-color:var(--s3)}
 #ev{list-style:none;padding:0;display:grid;gap:.5rem}
 #ev li{display:flex;justify-content:space-between;gap:1rem;align-items:center;background:var(--panel);border-left:6px solid var(--c);padding:.6rem .9rem}
@@ -63,7 +66,7 @@ footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
   </header>
   <section>
     <h2>Sắp diễn ra</h2>
-    <label class="tg"><input type="checkbox" id="fish"> Marina đang làm Mayor <small id="fs"></small></label>
+    <details class="tg"><summary id="fs">Đang lấy dữ liệu Mayor…</summary><div id="bx"></div></details>
     <ul id="ev"></ul>
   </section>
 </div>
@@ -77,7 +80,7 @@ footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
 <footer>
   Một ngày Skyblock dài 20 phút, một tháng có 31 ngày và một năm kéo dài 124 giờ thật (5 ngày 4 giờ).
   Giờ hiển thị theo múi giờ của trình duyệt. Trang chỉ có sự kiện lặp lại theo lịch cố định;
-  sự kiện do Mayor kích hoạt chỉ hiện khi đang có hiệu lực (hiện có Fishing Festival của Marina).
+  sự kiện do Mayor kích hoạt chỉ hiện khi perk đang có hiệu lực và chỉ tính đến hết nhiệm kỳ hiện tại (Late Spring 27).
 </footer>
 
 <script>
@@ -89,7 +92,16 @@ const SS=["Mùa xuân","Mùa hè","Mùa thu","Mùa đông"];
 const E=[
  {n:"Dark Auction",v:"Đấu giá bóng tối",c:"#b58cff",r:[0,0]},
  {n:"Jacob’s Farming Contest",v:"Cuộc thi nông nghiệp của Jacob",c:"#f0c24b",r:[1,D]},
- {n:"Fishing Festival",v:"Lễ hội câu cá",c:"#4d9cff",m:[0,1,2,3,4,5,6,7,8,9,10,11],a:1,b:3,mayor:1},
+ {n:"Fishing Festival",v:"Lễ hội câu cá",c:"#4d9cff",m:[0,1,2,3,4,5,6,7,8,9,10,11],a:1,b:3,mayor:1,k:"Fishing Festival",w:"Marina"},
+ {n:"Mining Fiesta",v:"Lễ hội khai thác mỏ",c:"#b0bec5",m:[1,3,5,7,9],a:1,b:7,mayor:1,k:"Mining Fiesta",w:"Cole"},
+ {n:"Mythological Ritual",v:"Nghi lễ thần thoại",c:"#d7a86e",term:1,mayor:1,k:"Mythological Ritual",w:"Diana"},
+ {n:"Stock Exchange",v:"Sàn chứng khoán",c:"#26a69a",m:[0,1,2,3,4,5,6,7,8,9,10,11],a:27,b:31,mayor:1,k:"Stock Exchange",w:"Diaz"},
+ {n:"Carnival",v:"Lễ hội Carnival",c:"#ec407a",term:1,mayor:1,k:"Chivalrous Carnival",w:"Foxy"},
+ {n:"Grand Feast",v:"Đại tiệc Grand Feast",c:"#ffa726",term:1,mayor:1,k:"Grand Feast",w:"Finnegan"},
+ {n:"Jerrypocalypse",v:"Jerrypocalypse",c:"#ef5350",term:1,mayor:1,k:"Jerrypocalypse",w:"Jerry"},
+ {n:"Darker Auctions",v:"Đấu giá tối hơn",c:"#7e57c2",r:[0,0],mayor:1,k:"Darker Auctions",w:"Scorpius"},
+ {n:"Election Booth",v:"Mở phòng bầu cử Mayor",c:"#fdd835",m:[5],a:27,b:27,p:1},
+ {n:"New Mayor",v:"Mayor mới nhậm chức",c:"#fdd835",m:[2],a:27,b:27,p:1},
  {n:"Bank Interest",v:"Lãi ngân hàng",c:"#5fd0b0",m:[0,3,6,9],a:1,b:1,p:1},
  {n:"Traveling Zoo",v:"Sở thú lưu động",c:"#ff8fb1",m:[3,9],a:1,b:3},
  {n:"Spooky Festival",v:"Lễ hội ma quái",c:"#ff8a3d",m:[8],a:29,b:31},
@@ -101,33 +113,36 @@ const sb=t=>{const e=t-EP,y=Math.floor(e/Y),r=e-y*Y,i=Math.floor(r/D);return{y:y
 const cd=s=>{s=Math.max(0,Math.floor(s));const d=Math.floor(s/86400);return(d?d+" ngày ":"")+pad(Math.floor(s%86400/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60)};
 const mm=s=>pad(Math.floor(s/60))+":"+pad(Math.floor(s%60));
 
-function next(e,t){
+const termEnd=t=>EP+(Math.floor((t-EP-88*D)/Y)+1)*Y+88*D;
+function next(e,t,te){
+  if(e.term) return {s:te-Y,du:Y};
   if(e.r){
     const [o,du]=e.r, d=Math.floor((t-EP)/D);
     let s=EP+(d-(((d-o)%3)+3)%3)*D;
     if(s+du<=t) s+=3*D;
+    if(e.mayor&&s>=te) return;
     return {s,du};
   }
   const y0=Math.floor((t-EP)/Y); let b;
   for(let y=y0;y<=y0+1;y++) for(const m of e.m){
     const s=EP+y*Y+(m*31+e.a-1)*D, du=e.p?0:(e.b-e.a+1)*D;
-    if(s+du>t&&(!b||s<b.s)) b={s,du};
+    if(s+du>t&&(!e.mayor||s<te)&&(!b||s<b.s)) b={s,du};
   }
   return b;
 }
 
-let gk="", fish=false;
-const act=e=>!e.mayor||fish;
-function grid(c){
-  const k=c.y+"-"+c.i+fish; if(k===gk) return; gk=k;
+let gk="", on={};
+const act=e=>e.mayor?on[e.k]:!(e.n==="Dark Auction"&&on["Darker Auctions"]);
+function grid(c,te){
+  const k=c.y+"-"+c.i+JSON.stringify(on); if(k===gk) return; gk=k;
   let h="";
   for(let s=0;s<4;s++){
     h+=`<section style="--s:var(--s${s})"><h3>${SS[s]}</h3>`;
     for(let m=s*3;m<s*3+3;m++){
-      const ev=E.filter(e=>e.m&&e.m.includes(m)&&act(e)); let cells="";
+      const st=d=>EP+(c.y-1)*Y+(m*31+d-1)*D, ev=E.filter(e=>e.m&&e.m.includes(m)&&act(e)&&(!e.mayor||(st(e.a)>=te-Y&&st(e.a)<te))); let cells="";
       for(let d=1;d<=31;d++){
-        const on=ev.some(e=>d>=e.a&&d<=e.b), i=m*31+d-1;
-        cells+=`<span class="${on?"e ":""}${i<c.i?"p ":""}${i===c.i?"t":""}">${d}</span>`;
+        const hit=ev.some(e=>d>=e.a&&d<=e.b), i=m*31+d-1;
+        cells+=`<span class="${hit?"e ":""}${i<c.i?"p ":""}${i===c.i?"t":""}">${d}</span>`;
       }
       const note=ev.map(e=>(e.a===e.b?e.a:e.a+"–"+e.b)+" "+e.v).join("<br>")||"&nbsp;";
       h+=`<article><h4>${MV[m]}<small>${M[m]}</small></h4><p>${note}</p><div class="g">${cells}</div></article>`;
@@ -147,24 +162,30 @@ function tick(){
   $("l2").textContent=cd((c.m+1)*31*D-c.r);
   $("l3").textContent=cd(Y-c.r);
   $("now").textContent=new Date(now).toLocaleTimeString("vi-VN");
-  const L=E.filter(act).map(e=>({e,...next(e,t)})).sort((a,b)=>a.s-b.s);
+  const te=termEnd(t), L=E.filter(act).map(e=>({e,...next(e,t,te)})).filter(x=>x.s!=null).sort((a,b)=>a.s-b.s);
   $("ev").innerHTML=L.map(({e,s,du})=>{
     const on=t>=s&&t<s+du, q=sb(s);
     const when=new Date(s*1000).toLocaleString("vi-VN",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-    return `<li style="--c:${e.c}"><div><b>${e.v}</b><small>${e.n} · ${when} · ${MV[q.m]} ${q.d}</small></div><span class="${on?"on":""}">${on?"Đang diễn ra · còn "+mm(s+du-t):cd(s-t)}</span></li>`;
+    return `<li style="--c:${e.c}"><div><b>${e.v}</b><small>${e.n} · ${when} · ${MV[q.m]} ${q.d}</small></div><span class="${on?"on":""}">${on?"Đang diễn ra · còn "+(s+du-t>3600?cd(s+du-t):mm(s+du-t)):cd(s-t)}</span></li>`;
   }).join("");
-  grid(c);
+  grid(c,te);
 }
-const fb=$("fish");
-try{fish=localStorage.getItem("fish")==="1"}catch(e){}
-fb.checked=fish;
-fb.onchange=()=>{fish=fb.checked;try{localStorage.setItem("fish",fish?"1":"0")}catch(e){}tick()};
-fetch("https://api.hypixel.net/v2/resources/skyblock/election").then(r=>r.json()).then(j=>{
-  if(!j.success) throw 0;
-  const m=j.mayor;
-  fish=JSON.stringify([m.perks,m.minister&&m.minister.perk]).includes("Fishing Festival");
-  fb.checked=fish; $("fs").textContent="(tự lấy từ Hypixel, Mayor hiện tại: "+m.name+")"; tick();
-}).catch(()=>{$("fs").textContent="(không lấy được dữ liệu Hypixel, hãy tự bật nếu Marina đang là Mayor)"});
+$("bx").innerHTML=E.filter(e=>e.mayor).map(e=>`<label><input type="checkbox" data-k="${e.k}"> ${e.w}: ${e.v}</label>`).join("");
+const boxes=[...document.querySelectorAll(".tg input")];
+boxes.forEach(b=>{
+  try{b.checked=on[b.dataset.k]=localStorage.getItem("f:"+b.dataset.k)==="1"}catch(e){}
+  b.onchange=()=>{on[b.dataset.k]=b.checked;try{localStorage.setItem("f:"+b.dataset.k,b.checked?"1":"0")}catch(e){}tick()};
+});
+function load(){
+  fetch("https://api.hypixel.net/v2/resources/skyblock/election").then(r=>r.json()).then(j=>{
+    if(!j.success) throw 0;
+    const m=j.mayor, pk=JSON.stringify([m.perks,m.minister&&m.minister.perk]);
+    boxes.forEach(b=>{b.checked=on[b.dataset.k]=pk.includes(b.dataset.k)});
+    $("fs").textContent="Tự cập nhật từ Hypixel (bấm để chỉnh tay) · Mayor: "+m.name+(m.minister?" · Minister: "+m.minister.name:"");
+    tick();
+  }).catch(()=>{$("fs").textContent="Không lấy được dữ liệu Hypixel, bấm vào đây để tự tích Mayor/Minister."});
+}
+load(); setInterval(load,3e5);
 tick(); setInterval(tick,1000);
 </script>
 </body>
