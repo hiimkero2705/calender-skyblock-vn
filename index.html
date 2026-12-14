@@ -61,7 +61,7 @@ footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
       <dt>Hết ngày sau</dt><dd id="l1">…</dd>
       <dt>Hết tháng sau</dt><dd id="l2">…</dd>
       <dt>Hết năm sau</dt><dd id="l3">…</dd>
-      <dt>Giờ máy bạn</dt><dd id="now">…</dd>
+      <dt>Giờ hiện tại</dt><dd id="now">…</dd>
     </dl>
   </header>
   <section>
@@ -90,7 +90,7 @@ const MV=["Đầu xuân","Xuân","Cuối xuân","Đầu hè","Hè","Cuối hè",
 const SS=["Mùa xuân","Mùa hè","Mùa thu","Mùa đông"];
 // r:[ngày lệch trong chu kỳ 3 ngày, thời lượng giây]; m:tháng, a-b:ngày, p:sự kiện tức thời
 const E=[
- {n:"Dark Auction",v:"Đấu giá bóng tối",c:"#b58cff",r:[0,0]},
+ {n:"Dark Auction",v:"Chợ đen",c:"#b58cff",r:[0,0]},
  {n:"Jacob’s Farming Contest",v:"Cuộc thi nông nghiệp của Jacob",c:"#f0c24b",r:[1,D]},
  {n:"Fishing Festival",v:"Lễ hội câu cá",c:"#4d9cff",m:[0,1,2,3,4,5,6,7,8,9,10,11],a:1,b:3,mayor:1,k:"Fishing Festival",w:"Marina"},
  {n:"Mining Fiesta",v:"Lễ hội khai thác mỏ",c:"#b0bec5",m:[1,3,5,7,9],a:1,b:7,mayor:1,k:"Mining Fiesta",w:"Cole"},
@@ -99,13 +99,13 @@ const E=[
  {n:"Carnival",v:"Lễ hội Carnival",c:"#ec407a",term:1,mayor:1,k:"Chivalrous Carnival",w:"Foxy"},
  {n:"Grand Feast",v:"Đại tiệc Grand Feast",c:"#ffa726",term:1,mayor:1,k:"Grand Feast",w:"Finnegan"},
  {n:"Jerrypocalypse",v:"Jerrypocalypse",c:"#ef5350",term:1,mayor:1,k:"Jerrypocalypse",w:"Jerry"},
- {n:"Darker Auctions",v:"Đấu giá tối hơn",c:"#7e57c2",r:[0,0],mayor:1,k:"Darker Auctions",w:"Scorpius"},
+ {n:"Darker Auctions",v:"Siêu chợ đen",c:"#7e57c2",r:[0,0],mayor:1,k:"Darker Auctions",w:"Scorpius"},
  {n:"Election Booth",v:"Mở phòng bầu cử Mayor",c:"#fdd835",m:[5],a:27,b:27,p:1},
  {n:"New Mayor",v:"Mayor mới nhậm chức",c:"#fdd835",m:[2],a:27,b:27,p:1},
- {n:"Bank Interest",v:"Lãi ngân hàng",c:"#5fd0b0",m:[0,3,6,9],a:1,b:1,p:1},
+ {n:"Bank Interest",v:"Nhận lãi ngân hàng",c:"#5fd0b0",m:[0,3,6,9],a:1,b:1,p:1},
  {n:"Traveling Zoo",v:"Sở thú lưu động",c:"#ff8fb1",m:[3,9],a:1,b:3},
  {n:"Spooky Festival",v:"Lễ hội ma quái",c:"#ff8a3d",m:[8],a:29,b:31},
- {n:"Season of Jerry",v:"Mùa của Jerry",c:"#ff6b6b",m:[11],a:24,b:26},
+ {n:"Season of Jerry",v:"Mùa Jerry",c:"#ff6b6b",m:[11],a:24,b:26},
  {n:"New Year Celebration",v:"Lễ mừng năm mới",c:"#8fd3ff",m:[11],a:29,b:31}
 ];
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,"0");
