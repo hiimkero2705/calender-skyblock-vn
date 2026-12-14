@@ -94,7 +94,7 @@ footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
   <h3 id="el-title"></h3>
   <p id="el-lead"></p>
   <div id="el-cand"></div>
-  <p class="note">Mô tả perk lấy trực tiếp từ Hypixel nên bằng tiếng Anh. Số phiếu chỉ hiện khi Hypixel công bố.</p>
+  <p class="note">Mô tả perk được dịch từ bản tiếng Anh của Hypixel; perk nào chưa có bản dịch hoặc mô tả đã đổi thì hiện nguyên văn tiếng Anh (rê chuột vào để xem bản gốc). Số phiếu chỉ hiện khi Hypixel công bố.</p>
 </section>
 
 <section class="yearbox">
@@ -204,7 +204,53 @@ boxes.forEach(b=>{
   b.onchange=()=>{on[b.dataset.k]=b.checked;try{localStorage.setItem("f:"+b.dataset.k,b.checked?"1":"0")}catch(e){}tick()};
 });
 const esc=x=>String(x==null?"":x).replace(/§./g,"").replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
-const pl=a=>(a||[]).map(p=>`<li><b>${esc(p.name)}</b> ${esc(p.description)}</li>`).join("");
+// Bản dịch perk: tên perk -> [từ khóa phải có trong mô tả gốc, bản Việt ({n} = số lấy từ mô tả gốc), số lượng số mong đợi].
+// Không khớp từ khóa hoặc số lượng số (Hypixel đã đổi mô tả) thì hiện nguyên bản tiếng Anh.
+const VI={
+"SLASHED Pricing":["half price","Bắt đầu nhiệm vụ Slayer chỉ tốn nửa giá.",0],
+"Slayer XP Buff":["slayer xp","Nhận thêm {1}% XP Slayer.",1],
+"Pathfinder":["magic find","Nhận +{1} Magic Find, nhân đôi khi đánh boss Slayer.",1],
+"Prospection":["minions work","Minion khai thác làm việc nhanh hơn {1}%.",1],
+"Mining XP Buff":["mining wisdom","Nhận +{1} Mining Wisdom trên đảo công cộng.",1],
+"Mining Fiesta":["mining wisdom","Tặng +{1} Mining Wisdom, +{2}% Mining Fortune và có thể rơi Refined Mineral, Glossy Gemstone khi đào. Mua được Fiesta Flask và Packrat Shard từ Brynmor khi perk đang hoạt động.",2],
+"Molten Forge":["forge","Giảm {1}% thời gian rèn đồ ở Forge.",1],
+"Huntress' Intuition":["tracking","Nhận +{1} Tracking.",1],
+"Mythological Ritual":["griffin pet","Diana bán Griffin Pet, giúp bạn tìm Mythological Creature và nhiều vật phẩm độc đáo.",0],
+"Pet XP Buff":["pet xp","Nhận thêm +{1}% XP thú cưng.",1],
+"Sharing is Caring":["exp share","Bật tối đa {1} thú cưng chia sẻ EXP cùng lúc, tỷ lệ chia sẻ EXP tăng {2}%.",2],
+"Long Term Investment":["minister","Minister được bầu sẽ xuất hiện ở kỳ bầu cử sau với toàn bộ perk của họ.",0],
+"Volume Trading":["shen","Nhân đôi số vật phẩm từ Shen's Auction, Shen's Special và Rift Shen's trong năm Diaz được bầu, kèm hai phiên Shen's Special thêm suốt nhiệm kỳ.",0],
+"Stock Exchange":["stonks","Tham gia Stonks Auction để có cơ hội thắng Stock of Stonks! Đổi chúng lấy vật phẩm xa xỉ ở Trade Center.",0],
+"Shopping Spree":["buy limits","Tăng giới hạn mua hằng ngày từ NPC lên {1} lần.",1],
+"Pest Eradicator":["pesthunter","Buff Farming Fortune của Pesthunter Phillip kéo dài {1} phút. Giảm {2}% thời gian chờ Pest xuất hiện.",2],
+"GOATed":["brackets","Mỗi bảng xếp hạng Jacob's Farming Contest chứa nhiều hơn tối đa {1}% người chơi.",1],
+"Blooming Business":["fine flour","Khách ở Garden tặng Fine Flour, có thêm khách ghé thăm, khách hiếm dễ xuất hiện hơn và cho thêm {1}% Brass.",1],
+"Grand Feast":["grand bakery","Finnegan nâng Harvest Feast thành Grand Feast kéo dài trọn năm Skyblock, đồng thời mở Grand Bakery để dùng Kernel đổi vật phẩm độc quyền.",0],
+"Sweet Benevolence":["duplicate rabbits","Nhận thêm +{1}% Candy, Gift và Chocolate từ Rabbit trùng trong các sự kiện tương ứng.",1],
+"Extra Event":["extra event","Thêm một sự kiện (Spooky Festival hoặc Fishing Festival) trong năm.",0],
+"A Time for Giving":["party chests","Nhận được Party Chest và Party Gift khi sự kiện này đang diễn ra.",0],
+"Chivalrous Carnival":["carnival","Lên lịch một Carnival ở Hub, hoạt động suốt cả năm.",0],
+"Fishing XP Buff":["fishing wisdom","Nhận {1} Fishing Wisdom trên đảo công cộng.",1],
+"Luck of the Sea 2.0":["sea creature chance","Nhận {1} Sea Creature Chance.",1],
+"Fishing Festival":["fishing event","Mở sự kiện câu cá đặc biệt trong {1} ngày đầu mỗi tháng! Câu và chiến đấu với Shark nguy hiểm để nhận chiến lợi phẩm Shark độc đáo.",1],
+"Double Trouble":["double hook","Cứ mỗi {1} Sea Creature Chance, nhận +{2} Double Hook Chance.",2],
+"Marauder":["reward chests","Rương thưởng Dungeon rẻ hơn {1}%.",1],
+"EZPZ":["bonus score","Nhận thêm {1} điểm thưởng trong Dungeons.",1],
+"Benediction":["blessings","Blessing mạnh hơn {1}%.",1],
+"QUAD TAXES!!!":["taxes","Trả thuế gấp {1} lần bình thường!",1],
+"TURBO MINIONS!!!":["minions","Minion cho sản lượng gấp đôi!",0],
+"DOUBLE MOBS HP!!!":["monsters","TẤT CẢ quái vật có máu gấp đôi!",0],
+"MOAR SKILLZ!!!":["skill experience","Nhận thêm +{1}% kinh nghiệm kỹ năng!",1],
+"Perkpocalypse":["another mayor","Kích hoạt toàn bộ perk của một Mayor khác mỗi {1} ngày Skyblock ({2} giờ).",2],
+"Statspocalypse":["miscellaneous","Tăng {1}% mọi chỉ số Combat và Miscellaneous.",1],
+"Jerrypocalypse":["hidden jerries","Lộ ra các Jerry ẩn khi chặt gỗ, làm nông, đào mỏ và giết quái.",0]};
+function vi(p){
+  const en=esc(p.description), t=VI[String(p.name).replace(/[’‘]/g,"'")];
+  if(!t||!en.toLowerCase().includes(t[0])) return en;
+  const n=en.match(/\d+(?:[.,]\d+)*/g)||[];
+  return n.length===t[2]?t[1].replace(/\{(\d)\}/g,(_,i)=>n[i-1]):en;
+}
+const pl=a=>(a||[]).map(p=>`<li title="${esc(p.description).replace(/"/g,"&quot;")}"><b>${esc(p.name)}</b> ${vi(p)}</li>`).join("");
 // Bầu cử mở từ Late Summer 27 (ngày thứ 181 của năm) đến Late Spring 27 (ngày thứ 88)
 function elst(c,t,te){
   const op=c.i>=181||c.i<88, at=op?te:EP+(c.y-1)*Y+181*D;
@@ -229,7 +275,7 @@ function renderEl(j){
 }
 // Dữ liệu dự phòng chụp ngày 14/12/2026 từ các trang theo dõi cộng đồng; chỉ đúng đến hết nhiệm kỳ này
 const SNAP={exp:EP+531*Y+88*D,note:"dữ liệu mẫu lúc 15:46 ngày 14/12/2026 (giờ Việt Nam)",j:{mayor:{name:"Marina",
-  perks:[{name:"Fishing Festival",description:"Start a special fishing event the first 3 days of each month!"},{name:"Double Trouble",description:"For every 1 Sea Creature Chance, gain +0.1 Double Hook Chance."}],
+  perks:[{name:"Fishing Festival",description:"Start a special fishing event during the first 3 days of each month! Fish and fight dangerous Sharks and earn unique Shark loot."},{name:"Double Trouble",description:"For every 1 Sea Creature Chance, gain +0.1 Double Hook Chance."}],
   minister:{name:"Diana",perk:{name:"Mythological Ritual",description:"Minister Diana will sell the Griffin Pet, which lets you find Mythological Creatures and tons of unique items."}},
   election:{year:530,candidates:[{name:"Marina",pct:42.2},{name:"Diana",pct:29.2},{name:"Aatrox",pct:16.7},{name:"Paul",pct:11},{name:"Diaz",pct:0.9}]}},
   current:{year:531,candidates:[{name:"Cole",votes:735395,pn:3},{name:"Aatrox",votes:254058,pn:1},{name:"Paul",votes:129050,pn:2},{name:"Finnegan",votes:63960,pn:1},{name:"Diaz",votes:10226,pn:1}]}}};
