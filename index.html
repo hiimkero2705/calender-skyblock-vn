@@ -4,13 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lịch Skyblock</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141a2b">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lịch SB">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:"Pixelify Sans";src:url("assets/fonts/PixelifySans.ttf") format("truetype");font-style:normal;font-weight:400 700;font-display:swap}
 :root{--bg:#141a2b;--panel:#1d2540;--line:#2e3a5e;--tx:#e8ecf7;--mu:#9aa6c7;
 --s0:#86c45e;--s1:#efbf3f;--s2:#e0702f;--s3:#7dbdf0;--cur:var(--s2);color-scheme:dark}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--tx);font:16px/1.55 "Pixelify Sans",ui-monospace,monospace;max-width:1180px;margin:auto;padding:clamp(1rem,4vw,3rem)}
-h1,h2,h3,h4{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700}
+body{background:var(--bg);color:var(--tx);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;max-width:1180px;margin:auto;padding:clamp(1rem,4vw,3rem)}
+h1,h2,h3,h4{font-weight:600}
 .px{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700}
 .top{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(1.5rem,4vw,3rem);align-items:start}
 .hero .yr{color:var(--cur);font-size:1.25rem}
@@ -59,6 +67,25 @@ h2{font-size:1.5rem;margin-bottom:.75rem}
 .vb{height:8px;background:var(--bg);margin:.4rem 0 .2rem}
 .vb i{display:block;height:100%;background:var(--s1)}
 #el-lead{margin-bottom:.7rem;font-size:.9rem}
+#fl{margin-top:.5rem}
+.fo{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;align-items:center;margin-bottom:.6rem}
+.fo select,.fo button{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var(--line);padding:.15rem .5rem}
+.fo button{cursor:pointer}
+#fl table{border-collapse:collapse;width:100%}
+#fl th{font-weight:400;text-align:left;font-size:.78rem}
+#fl td{padding:.2rem .6rem .2rem 0}
+#fl td:last-child{border-left:4px solid var(--c);padding-left:.6rem;width:100%}
+#toast{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:var(--s1);color:var(--bg);padding:.7rem 1.1rem;font-weight:600;max-width:90vw;cursor:pointer;z-index:9}
+#toast[hidden]{display:none}
+.seg{display:inline-flex;margin-bottom:.6rem}
+.seg button{font:inherit;font-size:.85rem;background:var(--panel);color:var(--mu);border:1px solid var(--line);padding:.2rem .9rem;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--line);color:var(--tx)}
+#vh svg{width:100%;height:auto;display:block;background:var(--panel)}
+#vh text{fill:var(--mu);font-size:11px}
+#vh .gl{stroke:var(--line);stroke-width:1}
+.lg{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:.5rem;font-size:.85rem}
+.lg i{display:inline-block;width:.8rem;height:.8rem;margin-right:.35rem;vertical-align:-1px}
+#inst{font:inherit;background:var(--s1);color:var(--bg);border:0;padding:.2rem .7rem;font-weight:600;cursor:pointer;margin-right:.4rem}
 .note{margin-top:.75rem;font-size:.8rem;color:var(--mu)}
 footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
 @media(max-width:800px){.top{grid-template-columns:1fr}}
@@ -74,11 +101,12 @@ footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
       <dt>Hết ngày sau</dt><dd id="l1">…</dd>
       <dt>Hết tháng sau</dt><dd id="l2">…</dd>
       <dt>Hết năm sau</dt><dd id="l3">…</dd>
-      <dt>Giờ hiện tại</dt><dd id="now">…</dd>
+      <dt>Giờ máy bạn</dt><dd id="now">…</dd>
     </dl>
   </header>
   <section>
     <h2>Sắp diễn ra</h2>
+    <details class="tg"><summary>Lọc sự kiện và nhắc nhở</summary><div id="fl"></div></details>
     <details class="tg"><summary id="fs">Đang lấy dữ liệu Mayor…</summary><div id="bx"></div></details>
     <ul id="ev"></ul>
   </section>
@@ -92,6 +120,10 @@ footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
   <h3 id="el-title"></h3>
   <p id="el-lead"></p>
   <div id="el-cand"></div>
+  <h3 id="vh-t"></h3>
+  <div class="seg" id="seg"><button type="button" data-m="p" aria-pressed="true">Tỷ lệ %</button><button type="button" data-m="v" aria-pressed="false">Số phiếu</button></div>
+  <div id="vh"></div>
+  <p class="note" id="vh-n"></p>
   <p class="note">Mô tả perk được dịch từ bản tiếng Anh của Hypixel; perk nào chưa có bản dịch hoặc mô tả đã đổi thì hiện nguyên văn tiếng Anh (rê chuột vào để xem bản gốc). Số phiếu chỉ hiện khi Hypixel công bố.</p>
 </section>
 
@@ -104,7 +136,9 @@ footer{margin-top:2.5rem;color:var(--mu);font-size:.85rem;max-width:70ch}
 <footer>
   Một ngày Skyblock dài 20 phút, một tháng có 31 ngày và một năm kéo dài 124 giờ thật (5 ngày 4 giờ).
   Giờ hiển thị theo múi giờ của trình duyệt. Trang chỉ có sự kiện lặp lại theo lịch cố định;
-  sự kiện do thị trưởng năm đó kích hoạt chỉ hiện khi perk đang có hiệu lực và chỉ tính đến hết nhiệm kỳ hiện tại (Late Spring 27).
+  sự kiện do Mayor kích hoạt chỉ hiện khi perk đang có hiệu lực và chỉ tính đến hết nhiệm kỳ hiện tại (Late Spring 27).
+<p style="margin-top:.6rem">Dùng trên điện thoại: <button id="inst" type="button" hidden>Cài như ứng dụng</button>
+  Android: mở menu trình duyệt rồi chọn "Cài đặt ứng dụng". iPhone: mở bằng Safari, bấm nút Chia sẻ rồi chọn "Thêm vào MH chính".</p>
 </footer>
 
 <script>
@@ -114,22 +148,22 @@ const MV=["Đầu xuân","Xuân","Cuối xuân","Đầu hè","Hè","Cuối hè",
 const SS=["Mùa xuân","Mùa hè","Mùa thu","Mùa đông"];
 // r:[ngày lệch trong chu kỳ 3 ngày, thời lượng giây]; m:tháng, a-b:ngày, p:sự kiện tức thời
 const E=[
- {n:"Dark Auction",v:"Chợ đen",c:"#b58cff",r:[0,0]},
+ {n:"Dark Auction",v:"Đấu giá bóng tối",c:"#b58cff",r:[0,0]},
  {n:"Jacob’s Farming Contest",v:"Cuộc thi nông nghiệp của Jacob",c:"#f0c24b",r:[1,D]},
  {n:"Fishing Festival",v:"Lễ hội câu cá",c:"#4d9cff",m:[0,1,2,3,4,5,6,7,8,9,10,11],a:1,b:3,mayor:1,k:"Fishing Festival",w:"Marina"},
- {n:"Mining Fiesta",v:"Ngày hội khai thác",c:"#b0bec5",m:[1,3,5,7,9],a:1,b:7,mayor:1,k:"Mining Fiesta",w:"Cole"},
+ {n:"Mining Fiesta",v:"Lễ hội khai thác mỏ",c:"#b0bec5",m:[1,3,5,7,9],a:1,b:7,mayor:1,k:"Mining Fiesta",w:"Cole"},
  {n:"Mythological Ritual",v:"Nghi lễ thần thoại",c:"#d7a86e",term:1,mayor:1,k:"Mythological Ritual",w:"Diana"},
  {n:"Stock Exchange",v:"Sàn chứng khoán",c:"#26a69a",m:[0,1,2,3,4,5,6,7,8,9,10,11],a:27,b:31,mayor:1,k:"Stock Exchange",w:"Diaz"},
  {n:"Carnival",v:"Lễ hội Carnival",c:"#ec407a",term:1,mayor:1,k:"Chivalrous Carnival",w:"Foxy"},
  {n:"Grand Feast",v:"Đại tiệc Grand Feast",c:"#ffa726",term:1,mayor:1,k:"Grand Feast",w:"Finnegan"},
  {n:"Jerrypocalypse",v:"Jerrypocalypse",c:"#ef5350",term:1,mayor:1,k:"Jerrypocalypse",w:"Jerry"},
- {n:"Darker Auctions",v:"Siêu chợ đen",c:"#7e57c2",r:[0,0],mayor:1,k:"Darker Auctions",w:"Scorpius"},
- {n:"Election Booth",v:"Mở phòng bầu cử thị trưởng",c:"#fdd835",m:[5],a:27,b:27,p:1},
- {n:"New Mayor",v:"Tân thị trưởng",c:"#fdd835",m:[2],a:27,b:27,p:1},
- {n:"Bank Interest",v:"Nhận lãi ngân hàng",c:"#5fd0b0",m:[0,3,6,9],a:1,b:1,p:1},
+ {n:"Darker Auctions",v:"Đấu giá tối hơn",c:"#7e57c2",r:[0,0],mayor:1,k:"Darker Auctions",w:"Scorpius"},
+ {n:"Election Booth",v:"Mở phòng bầu cử Mayor",c:"#fdd835",m:[5],a:27,b:27,p:1},
+ {n:"New Mayor",v:"Mayor mới nhậm chức",c:"#fdd835",m:[2],a:27,b:27,p:1},
+ {n:"Bank Interest",v:"Lãi ngân hàng",c:"#5fd0b0",m:[0,3,6,9],a:1,b:1,p:1},
  {n:"Traveling Zoo",v:"Sở thú lưu động",c:"#ff8fb1",m:[3,9],a:1,b:3},
  {n:"Spooky Festival",v:"Lễ hội ma quái",c:"#ff8a3d",m:[8],a:29,b:31},
- {n:"Season of Jerry",v:"Giáng sinh",c:"#ff6b6b",m:[11],a:24,b:26},
+ {n:"Season of Jerry",v:"Mùa của Jerry",c:"#ff6b6b",m:[11],a:24,b:26},
  {n:"New Year Celebration",v:"Lễ mừng năm mới",c:"#8fd3ff",m:[11],a:29,b:31}
 ];
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,"0");
@@ -158,12 +192,12 @@ function next(e,t,te){
 let gk="", on={};
 const act=e=>e.mayor?on[e.k]:!(e.n==="Dark Auction"&&on["Darker Auctions"]);
 function grid(c,te){
-  const k=c.y+"-"+c.i+JSON.stringify(on); if(k===gk) return; gk=k;
+  const k=c.y+"-"+c.i+JSON.stringify(on)+pf.hide.join(); if(k===gk) return; gk=k;
   let h="";
   for(let s=0;s<4;s++){
     h+=`<section style="--s:var(--s${s})"><h3>${SS[s]}</h3>`;
     for(let m=s*3;m<s*3+3;m++){
-      const st=d=>EP+(c.y-1)*Y+(m*31+d-1)*D, ev=E.filter(e=>e.m&&e.m.includes(m)&&act(e)&&(!e.mayor||(st(e.a)>=te-Y&&st(e.a)<te))); let cells="";
+      const st=d=>EP+(c.y-1)*Y+(m*31+d-1)*D, ev=E.filter(e=>e.m&&e.m.includes(m)&&act(e)&&shown(e)&&(!e.mayor||(st(e.a)>=te-Y&&st(e.a)<te))); let cells="";
       for(let d=1;d<=31;d++){
         const hit=ev.some(e=>d>=e.a&&d<=e.b), i=m*31+d-1;
         cells+=`<span class="${hit?"e ":""}${i<c.i?"p ":""}${i===c.i?"t":""}">${d}</span>`;
@@ -186,13 +220,14 @@ function tick(){
   $("l2").textContent=cd((c.m+1)*31*D-c.r);
   $("l3").textContent=cd(Y-c.r);
   $("now").textContent=new Date(now).toLocaleTimeString("vi-VN");
-  const te=termEnd(t), L=E.filter(act).map(e=>({e,...next(e,t,te)})).filter(x=>x.s!=null).sort((a,b)=>a.s-b.s);
+  const te=termEnd(t), L=E.filter(e=>act(e)&&shown(e)).map(e=>({e,...next(e,t,te)})).filter(x=>x.s!=null).sort((a,b)=>a.s-b.s);
   $("ev").innerHTML=L.map(({e,s,du})=>{
     const on=t>=s&&t<s+du, q=sb(s);
     const when=new Date(s*1000).toLocaleString("vi-VN",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
     return `<li style="--c:${e.c}"><div><b>${e.v}</b><small>${e.n} · ${when} · ${MV[q.m]} ${q.d}</small></div><span class="${on?"on":""}">${on?"Đang diễn ra · còn "+(s+du-t>3600?cd(s+du-t):mm(s+du-t)):cd(s-t)}</span></li>`;
   }).join("");
   elst(c,t,te);
+  remind(t,te);
   grid(c,te);
 }
 $("bx").innerHTML=E.filter(e=>e.mayor).map(e=>`<label><input type="checkbox" data-k="${e.k}"> ${e.w}: ${e.v}</label>`).join("");
@@ -201,6 +236,61 @@ boxes.forEach(b=>{
   try{b.checked=on[b.dataset.k]=localStorage.getItem("f:"+b.dataset.k)==="1"}catch(e){}
   b.onchange=()=>{on[b.dataset.k]=b.checked;try{localStorage.setItem("f:"+b.dataset.k,b.checked?"1":"0")}catch(e){}tick()};
 });
+// Tuỳ chọn của người dùng (lưu trên máy): sự kiện bị ẩn, sự kiện cần nhắc, số phút nhắc trước, âm báo
+let pf={hide:[],rem:[],lead:5,snd:1};
+try{Object.assign(pf,JSON.parse(localStorage.getItem("pf")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("pf",JSON.stringify(pf))}catch(e){}};
+const shown=e=>!pf.hide.includes(e.n);
+let ac; const fired=new Set();
+const unlock=()=>{try{ac=ac||new AudioContext(); ac.resume&&ac.resume()}catch(e){}};
+if(document.addEventListener) document.addEventListener("click",unlock,{once:true});
+function beep(){unlock();try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.15,ac.currentTime);o.start();o.stop(ac.currentTime+.3)}catch(e){}}
+function toast(m){const b=$("toast");b.textContent=m;b.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{b.hidden=true},20000)}
+function notify(e,d){
+  const msg=e.v+" bắt đầu sau "+mm(d);
+  toast(msg); if(pf.snd) beep();
+  try{if(typeof Notification!=="undefined"&&Notification.permission==="granted"){
+    const o={body:msg,tag:e.n,icon:"icon-192.png"};
+    if(typeof navigator!=="undefined"&&navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification("Lịch Skyblock",o):new Notification("Lịch Skyblock",o)).catch(()=>{});
+    else new Notification("Lịch Skyblock",o);
+  }}catch(x){}
+}
+function remind(t,te){
+  let best=null;
+  for(const e of E){
+    if(!pf.rem.includes(e.n)||!act(e)||e.term) continue;
+    let n=next(e,t,te); if(n&&n.s<=t) n=next(e,n.s+n.du+1,te);
+    if(!n) continue;
+    const d=n.s-t; if(!best||d<best.d) best={e,d};
+    if(d<=pf.lead*60){const k=e.n+"@"+n.s; if(!fired.has(k)){fired.add(k);notify(e,d)}}
+  }
+  document.title=best&&best.d<3600?"⏰ "+best.e.v+" "+mm(best.d)+" · Lịch Skyblock":"Lịch Skyblock";
+}
+function ask(){
+  unlock();
+  if(typeof Notification!=="undefined"&&Notification.permission==="default") Notification.requestPermission().then(permUi,permUi);
+}
+function permUi(){
+  const b=$("np"), P=typeof Notification!=="undefined"?Notification.permission:"none";
+  b.textContent=P==="granted"?"Thông báo trình duyệt: đã bật":P==="denied"?"Thông báo bị chặn, chỉ nhắc trong trang":P==="none"?"Trình duyệt không hỗ trợ thông báo, chỉ nhắc trong trang":"Bật thông báo trình duyệt";
+  b.disabled=P!=="default";
+}
+$("fl").innerHTML=`<div class="fo"><label>Nhắc trước <select id="ld">${[1,3,5,10,15].map(v=>`<option${v===pf.lead?" selected":""}>${v}</option>`).join("")}</select> phút</label><label><input type="checkbox" id="sn"${pf.snd?" checked":""}> Phát âm báo</label><button id="np" type="button"></button></div><table><thead><tr><th>Hiện</th><th>Nhắc</th><th>Sự kiện</th></tr></thead><tbody>`
+ +E.map((e,i)=>`<tr><td><input type="checkbox" data-a="h" data-i="${i}"${shown(e)?" checked":""}></td><td>${e.term?"":`<input type="checkbox" data-a="r" data-i="${i}"${pf.rem.includes(e.n)?" checked":""}>`}</td><td style="--c:${e.c}">${e.v}</td></tr>`).join("")+`</tbody></table>`;
+$("fl").onchange=ev=>{
+  const t=ev.target;
+  if(t.id==="ld") pf.lead=+t.value;
+  else if(t.id==="sn"){pf.snd=t.checked?1:0; if(t.checked) beep()}
+  else if(t.dataset.a){
+    const n=E[+t.dataset.i].n, k=t.dataset.a==="h"?"hide":"rem", on_=t.dataset.a==="h"?!t.checked:t.checked;
+    pf[k]=pf[k].filter(x=>x!==n); if(on_) pf[k].push(n);
+    if(t.dataset.a==="r"&&t.checked) ask();
+  }
+  save(); tick();
+};
+$("fl").onclick=ev=>{if(ev.target.id==="np") ask()};
+permUi();
+
 const esc=x=>String(x==null?"":x).replace(/§./g,"").replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
 // Bản dịch perk: tên perk -> [từ khóa phải có trong mô tả gốc, bản Việt ({n} = số lấy từ mô tả gốc), số lượng số mong đợi].
 // Không khớp từ khóa hoặc số lượng số (Hypixel đã đổi mô tả) thì hiện nguyên bản tiếng Anh.
@@ -213,24 +303,24 @@ const VI={
 "Mining Fiesta":["mining wisdom","Tặng +{1} Mining Wisdom, +{2}% Mining Fortune và có thể rơi Refined Mineral, Glossy Gemstone khi đào. Mua được Fiesta Flask và Packrat Shard từ Brynmor khi perk đang hoạt động.",2],
 "Molten Forge":["forge","Giảm {1}% thời gian rèn đồ ở Forge.",1],
 "Huntress' Intuition":["tracking","Nhận +{1} Tracking.",1],
-"Mythological Ritual":["griffin pet","Diana bán Griffin Pet, giúp bạn tìm Sinh vật thần thoại và nhiều vật phẩm độc đáo.",0],
+"Mythological Ritual":["griffin pet","Diana bán Griffin Pet, giúp bạn tìm Mythological Creature và nhiều vật phẩm độc đáo.",0],
 "Pet XP Buff":["pet xp","Nhận thêm +{1}% XP thú cưng.",1],
 "Sharing is Caring":["exp share","Bật tối đa {1} thú cưng chia sẻ EXP cùng lúc, tỷ lệ chia sẻ EXP tăng {2}%.",2],
 "Long Term Investment":["minister","Minister được bầu sẽ xuất hiện ở kỳ bầu cử sau với toàn bộ perk của họ.",0],
 "Volume Trading":["shen","Nhân đôi số vật phẩm từ Shen's Auction, Shen's Special và Rift Shen's trong năm Diaz được bầu, kèm hai phiên Shen's Special thêm suốt nhiệm kỳ.",0],
 "Stock Exchange":["stonks","Tham gia Stonks Auction để có cơ hội thắng Stock of Stonks! Đổi chúng lấy vật phẩm xa xỉ ở Trade Center.",0],
 "Shopping Spree":["buy limits","Tăng giới hạn mua hằng ngày từ NPC lên {1} lần.",1],
-"Pest Eradicator":["pesthunter","Buff gia tài nông sản của Pesthunter Phillip kéo dài {1} phút. Giảm {2}% thời gian chờ côn trùng xuất hiện.",2],
-"GOATed":["brackets","Mỗi bảng xếp hạng của Jacob chứa nhiều hơn tối đa {1}% người chơi.",1],
-"Blooming Business":["fine flour","Khách ở vườn tặng Fine Flour, có thêm khách ghé thăm, khách hiếm dễ xuất hiện hơn và cho thêm {1}% Brass.",1],
+"Pest Eradicator":["pesthunter","Buff Farming Fortune của Pesthunter Phillip kéo dài {1} phút. Giảm {2}% thời gian chờ Pest xuất hiện.",2],
+"GOATed":["brackets","Mỗi bảng xếp hạng Jacob's Farming Contest chứa nhiều hơn tối đa {1}% người chơi.",1],
+"Blooming Business":["fine flour","Khách ở Garden tặng Fine Flour, có thêm khách ghé thăm, khách hiếm dễ xuất hiện hơn và cho thêm {1}% Brass.",1],
 "Grand Feast":["grand bakery","Finnegan nâng Harvest Feast thành Grand Feast kéo dài trọn năm Skyblock, đồng thời mở Grand Bakery để dùng Kernel đổi vật phẩm độc quyền.",0],
 "Sweet Benevolence":["duplicate rabbits","Nhận thêm +{1}% Candy, Gift và Chocolate từ Rabbit trùng trong các sự kiện tương ứng.",1],
-"Extra Event":["extra event","Thêm một sự kiện (Lễ hội ma quái hoặc Lễ hội câu cá) trong năm.",0],
+"Extra Event":["extra event","Thêm một sự kiện (Spooky Festival hoặc Fishing Festival) trong năm.",0],
 "A Time for Giving":["party chests","Nhận được Party Chest và Party Gift khi sự kiện này đang diễn ra.",0],
 "Chivalrous Carnival":["carnival","Lên lịch một Carnival ở Hub, hoạt động suốt cả năm.",0],
 "Fishing XP Buff":["fishing wisdom","Nhận {1} Fishing Wisdom trên đảo công cộng.",1],
 "Luck of the Sea 2.0":["sea creature chance","Nhận {1} Sea Creature Chance.",1],
-"Fishing Festival":["fishing event","Mở sự kiện câu cá đặc biệt trong {1} ngày đầu mỗi tháng! Câu và chiến đấu với cá mập nguy hiểm để nhận chiến lợi phẩm cá mập độc đáo.",1],
+"Fishing Festival":["fishing event","Mở sự kiện câu cá đặc biệt trong {1} ngày đầu mỗi tháng! Câu và chiến đấu với Shark nguy hiểm để nhận chiến lợi phẩm Shark độc đáo.",1],
 "Double Trouble":["double hook","Cứ mỗi {1} Sea Creature Chance, nhận +{2} Double Hook Chance.",2],
 "Marauder":["reward chests","Rương thưởng Dungeon rẻ hơn {1}%.",1],
 "EZPZ":["bonus score","Nhận thêm {1} điểm thưởng trong Dungeons.",1],
@@ -239,7 +329,7 @@ const VI={
 "TURBO MINIONS!!!":["minions","Minion cho sản lượng gấp đôi!",0],
 "DOUBLE MOBS HP!!!":["monsters","TẤT CẢ quái vật có máu gấp đôi!",0],
 "MOAR SKILLZ!!!":["skill experience","Nhận thêm +{1}% kinh nghiệm kỹ năng!",1],
-"Perkpocalypse":["another mayor","Kích hoạt toàn bộ perk của một thị trưởng khác mỗi {1} ngày Skyblock ({2} giờ).",2],
+"Perkpocalypse":["another mayor","Kích hoạt toàn bộ perk của một Mayor khác mỗi {1} ngày Skyblock ({2} giờ).",2],
 "Statspocalypse":["miscellaneous","Tăng {1}% mọi chỉ số Combat và Miscellaneous.",1],
 "Jerrypocalypse":["hidden jerries","Lộ ra các Jerry ẩn khi chặt gỗ, làm nông, đào mỏ và giết quái.",0]};
 function vi(p){
@@ -249,6 +339,47 @@ function vi(p){
   return n.length===t[2]?t[1].replace(/\{(\d)\}/g,(_,i)=>n[i-1]):en;
 }
 const pl=a=>(a||[]).map(p=>`<li title="${esc(p.description).replace(/"/g,"&quot;")}"><b>${esc(p.name)}</b> ${vi(p)}</li>`).join("");
+// Lịch sử phiếu bầu: mỗi lần lấy được dữ liệu thật thì lưu thêm một điểm trên máy; điểm đầu lấy từ ảnh người dùng gửi
+const SEED={year:531,pts:[{t:1797237967,v:{Cole:735395,Aatrox:254058,Paul:129050,Finnegan:63960,Diaz:10226}}]};
+const PAL=["#4dd0e1","#ffb74d","#ba68c8","#81c784","#ef5350","#fff176","#90a4ae","#f06292"];
+let vm="p";
+function hist(){let h;try{h=JSON.parse(localStorage.getItem("vh"))}catch(e){} return h&&h.pts&&h.pts.length?h:{year:SEED.year,pts:[...SEED.pts]}}
+function rec(cur){
+  const v={}; let sum=0;
+  (cur.candidates||[]).forEach(c=>{v[c.name]=c.votes||0; sum+=c.votes||0});
+  if(!sum) return;
+  let h=hist(); if(h.year!==cur.year) h={year:cur.year,pts:cur.year===SEED.year?[...SEED.pts]:[]};
+  const l=h.pts[h.pts.length-1]; if(l&&JSON.stringify(l.v)===JSON.stringify(v)) return;
+  h.pts.push({t:Math.floor(Date.now()/1000),v});
+  if(h.pts.length>800) h.pts=h.pts.filter((_,i)=>i%2===0||i>h.pts.length-100);
+  try{localStorage.setItem("vh",JSON.stringify(h))}catch(e){}
+}
+function drawVh(){
+  const h=hist(), P=h.pts, last=P[P.length-1], names=Object.keys(last.v).sort((a,b)=>last.v[b]-last.v[a]), al=[...names].sort();
+  const col=n=>PAL[al.indexOf(n)%PAL.length];
+  const val=(p,n)=>{const s=Object.values(p.v).reduce((a,b)=>a+b,0)||1; return vm==="p"?(p.v[n]||0)/s*100:(p.v[n]||0)};
+  const W=640,H=250,L=48,R=10,T=10,B=24,t0=P[0].t,sp=Math.max(last.t-t0,1);
+  let mx=0; P.forEach(p=>names.forEach(n=>{mx=Math.max(mx,val(p,n))}));
+  const top=vm==="p"?(Math.min(100,Math.ceil(mx/10)*10)||10):(mx*1.1||1);
+  const X=t=>L+(t-t0)/sp*(W-L-R), Y=v=>T+(1-v/top)*(H-T-B);
+  const fm=v=>vm==="p"?Math.round(v)+"%":v>=1e6?(v/1e6).toFixed(1)+"M":v>=1e3?Math.round(v/1e3)+"k":Math.round(v);
+  let g="";
+  for(let i=0;i<=4;i++){const v=top*i/4,y=Y(v); g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+4}" text-anchor="end">${fm(v)}</text>`}
+  [0,.5,1].forEach(f=>{const t=t0+sp*f; g+=`<text x="${X(t)}" y="${H-6}" text-anchor="${f===0?"start":f===1?"end":"middle"}">${new Date(t*1000).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</text>`});
+  names.forEach(n=>{
+    g+=`<polyline fill="none" stroke="${col(n)}" stroke-width="2" points="${P.map(p=>X(p.t).toFixed(1)+","+Y(val(p,n)).toFixed(1)).join(" ")}"/>`;
+    if(P.length<=40) g+=P.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(val(p,n)).toFixed(1)}" r="2.5" fill="${col(n)}"/>`).join("");
+  });
+  $("vh-t").textContent="Xu hướng phiếu bầu, kỳ năm "+h.year;
+  $("vh").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ phiếu bầu theo thời gian">${g}</svg><div class="lg">`
+    +names.map(n=>`<span><i style="background:${col(n)}"></i>${esc(n)} ${vm==="p"?val(last,n).toFixed(1)+"%":last.v[n].toLocaleString("vi-VN")}</span>`).join("")+`</div>`;
+  $("vh-n").textContent=P.length<2?"Mới có 1 lần ghi nhận. Trang ghi thêm một điểm mỗi 5 phút khi đang mở, nên biểu đồ chỉ có dữ liệu ở những lúc bạn mở trang."
+    :"Có "+P.length+" lần ghi nhận, chỉ gồm những lúc trang đang mở (khoảng 5 phút một điểm).";
+}
+$("seg").onclick=ev=>{
+  const m=ev.target.dataset&&ev.target.dataset.m; if(!m) return;
+  vm=m; document.querySelectorAll("#seg button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.m===vm))); drawVh();
+};
 // Bầu cử mở từ Late Summer 27 (ngày thứ 181 của năm) đến Late Spring 27 (ngày thứ 88)
 function elst(c,t,te){
   const op=c.i>=181||c.i<88, at=op?te:EP+(c.y-1)*Y+181*D;
@@ -257,12 +388,12 @@ function elst(c,t,te){
 }
 function renderEl(j){
   const m=j.mayor, mi=m.minister, live=j.current&&j.current.candidates;
-  $("el-cur").innerHTML=`<b>Thị trưởng hiện tại: ${esc(m.name)}</b>`+(mi?` · Bộ trưởng: ${esc(mi.name)}${mi.perk?" ("+esc(mi.perk.name)+")":""}`:"")+`<ul>${pl(m.perks)}</ul>`;
+  $("el-cur").innerHTML=`<b>Mayor hiện tại: ${esc(m.name)}</b>`+(mi?` · Minister: ${esc(mi.name)}${mi.perk?" ("+esc(mi.perk.name)+")":""}`:"")+`<ul>${pl(m.perks)}</ul>`;
   let list=live||(m.election&&m.election.candidates)||[];
   if(!live) list=[...list].sort((a,b)=>(b.votes||b.pct||0)-(a.votes||a.pct||0));
   const tot=list.reduce((a,c)=>a+(c.votes||0),0);
   const r=[...list].sort((a,b)=>(b.votes||0)-(a.votes||0)), nf=v=>v.toLocaleString("vi-VN");
-  $("el-lead").textContent=live&&tot&&r.length>1?`Nếu đóng bầu cử ngay bây giờ: ${r[0].name} làm thị trưởng, ${r[1].name} làm bộ trưởng. Chênh lệch thị trưởng và bộ trưởng: ${nf((r[0].votes||0)-(r[1].votes||0))} phiếu`+(r[2]?`, Minister–hạng 3: ${nf((r[1].votes||0)-(r[2].votes||0))} phiếu.`:"."):"";
+  $("el-lead").textContent=live&&tot&&r.length>1?`Nếu đóng bầu cử ngay bây giờ: ${r[0].name} làm Mayor, ${r[1].name} làm Minister. Chênh lệch Mayor–Minister: ${nf((r[0].votes||0)-(r[1].votes||0))} phiếu`+(r[2]?`, Minister–hạng 3: ${nf((r[1].votes||0)-(r[2].votes||0))} phiếu.`:"."):"";
   $("el-title").textContent=!list.length?"":live?"Ứng viên kỳ bầu cử năm "+j.current.year:"Kết quả kỳ bầu cử năm "+(m.election&&m.election.year);
   $("el-cand").innerHTML=list.map(c=>{
     const tag=live?"":(c.name===m.name?"Mayor":(mi&&c.name===mi.name?"Minister":"")), v=c.votes||0, pc=c.pct!=null?c.pct:(v&&tot?v/tot*100:null);
@@ -283,7 +414,7 @@ function apply(j,src,stale){
   if(!stale) boxes.forEach(b=>{b.checked=on[b.dataset.k]=pk.includes(b.dataset.k)});
   $("fs").textContent="Mayor: "+m.name+(m.minister?" · Minister: "+m.minister.name:"")+" · "+src+" (bấm để chỉnh tay)";
   $("el-src").textContent="Nguồn: "+src+(stale?". Dữ liệu này có thể đã cũ vì Mayor đã đổi, hãy tải lại khi có mạng.":".");
-  renderEl(j); tick();
+  renderEl(j); drawVh(); tick();
 }
 function fallback(){
   if(got) return;
@@ -295,12 +426,20 @@ function fallback(){
 function load(){
   fetch("https://api.hypixel.net/v2/resources/skyblock/election").then(r=>r.json()).then(j=>{
     if(!j.success) throw 0;
+    try{if(j.current&&j.current.candidates) rec(j.current)}catch(e){}
     apply(j,"tự cập nhật từ Hypixel",false); got=true;
     try{localStorage.setItem("el",JSON.stringify({j,at:Date.now()/1000,exp:termEnd(Date.now()/1000)}))}catch(e){}
   }).catch(fallback);
 }
+drawVh();
+// Cài như ứng dụng + service worker (cần chạy qua https, ví dụ GitHub Pages)
+let dp;
+if(typeof window!=="undefined") window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").hidden=false});
+$("inst").onclick=()=>{if(dp){dp.prompt();dp=null;$("inst").hidden=true}};
+if(typeof navigator!=="undefined"&&navigator.serviceWorker) navigator.serviceWorker.register("sw.js").catch(()=>{});
 load(); setInterval(load,3e5);
 tick(); setInterval(tick,1000);
 </script>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
